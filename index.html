@@ -37,6 +37,8 @@
   #fireBtn:active { transform:scale(.94); }
   .smallBtn { border:1px solid rgba(140,210,255,.55); background:rgba(8,16,34,.72); color:#dff3ff; border-radius:999px; padding:9px 14px; font-size:13px; font-weight:700; }
   #ammo { display:none; text-align:center; }
+  #rotateHint { position:fixed; left:50%; top:calc(64px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:9; display:none; background:rgba(255,180,0,.92); color:#201400; font-weight:800; font-size:14px; padding:9px 16px; border-radius:999px; white-space:nowrap; pointer-events:none; }
+  @media (orientation: portrait) { body.playing #rotateHint { display:block; } }
   #msg { position:fixed; left:50%; top:19%; transform:translateX(-50%); z-index:8; font-size:26px; font-weight:900; text-shadow:0 2px 14px rgba(0,0,0,.8); opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
   .overlay { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(180deg, rgba(4,8,20,.88), rgba(10,4,26,.92)); }
   .card { width:min(430px,100%); text-align:center; }
@@ -111,11 +113,12 @@
 </div>
 <div id="diag"></div>
 <div id="msg"></div>
+<div id="rotateHint">ဖုန်းကို အလျားလိုက် (Landscape) လှည့်ပြီး ဆော့ပါ</div>
 
 <div class="overlay" id="startOverlay">
   <div class="card">
     <div class="logo">LIGHT WAR AR</div>
-    <div><span class="ver">စမ်းသပ်ဗားရှင်း V1</span></div>
+    <div><span class="ver">စမ်းသပ်ဗားရှင်း V2 • Landscape</span></div>
     <p class="sub">ဖုန်း main ကင်မရာကို ဖွင့်ပြီး အခန်းအစစ်ထဲမှာ drone တွေကို ပစ်ရတဲ့ ဂိမ်းပါ။</p>
     <div class="how">
       • ဖုန်းကို လှည့်ပြီး crosshair နဲ့ drone ကို ချိန်ပါ<br>
@@ -425,7 +428,7 @@ requestAnimationFrame(loop);
 
 function updateDiag() {
   if (!state.running) return;
-  $("diag").textContent = "V1 • " + (state.demo ? "ကင်မရာမပါ စမ်းသပ်" : "ကင်မရာ: " + state.camLabel + " " + state.camInfo) +
+  $("diag").textContent = V2 • " + (state.demo ? "ကင်မရာမပါ စမ်းသပ်" : "ကင်မရာ: " + state.camLabel + " " + state.camInfo) +
     " • sensor: " + (state.sensor ? "ရတယ်" : "မရသေး (လက်နဲ့ဆွဲပါ)") + " • " + fps + " fps";
 }
 
@@ -458,7 +461,12 @@ async function startCamera(deviceId) {
   throw lastErr || new Error("camera failed");
 }
 
+async function goLandscape() {
+  try { await document.documentElement.requestFullscreen(); } catch (e) { }
+  try { await screen.orientation.lock("landscape"); } catch (e) { }
+}
 function beginGame(demo) {
+  document.body.classList.add("playing");
   state.demo = demo; state.running = true;
   state.hp = 100; state.score = 0; state.kills = 0; state.wave = 1;
   state.ammo = 12; state.reloading = false; state.drones = []; state.particles = []; state.beams = [];
@@ -485,7 +493,7 @@ function gameOver() {
 }
 
 $("startCamBtn").addEventListener("click", async () => {
-  initAudio(); $("err").style.display = "none";
+  initAudio(); goLandscape(); $("err").style.display = "none";
   $("startCamBtn").textContent = "ကင်မရာ ဖွင့်နေတယ်…";
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("ဒီ browser မှာ ကင်မရာ သုံးလို့မရဘူး");
@@ -500,7 +508,7 @@ $("startCamBtn").addEventListener("click", async () => {
     $("startCamBtn").textContent = "ကင်မရာနဲ့ စမယ်";
   }
 });
-$("startDemoBtn").addEventListener("click", async () => { initAudio(); await enableSensor(); calibrate(); beginGame(true); });
+$("startDemoBtn").addEventListener("click", async () => { initAudio(); goLandscape(); await enableSensor(); calibrate(); beginGame(true); });
 $("againBtn").addEventListener("click", () => { initAudio(); calibrate(); beginGame(state.demo); });
 $("reloadBtn").addEventListener("click", reload);
 $("calBtn").addEventListener("click", () => { calibrate(); showMsg("အလယ် ပြန်ချိန်ပြီ", "#9fe8ff"); });
