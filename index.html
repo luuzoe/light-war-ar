@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Light War AR — Version 1.0.1</title>
+<title>Light War AR — Version 1.0.2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2742%27 fill=%27%23e51f35%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2718%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -18,7 +18,7 @@
   #hpWrap { width:128px; }
   #hpBarBg { height:9px; border-radius:5px; background:rgba(255,255,255,.18); margin-top:5px; overflow:hidden; }
   #hpBar { height:100%; width:100%; border-radius:5px; background:linear-gradient(90deg,#22e584,#8dff57); transition:width .25s; }
-  #diag { position:fixed; left:10px; top:calc(92px + env(safe-area-inset-top)); z-index:6; max-width:62vw; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.18); color:#cfe9ff; font-size:11px; line-height:1.45; padding:6px 9px; border-radius:9px; display:none; word-break:break-word; }
+  #diag { position:fixed; left:10px; top:calc(92px + env(safe-area-inset-top)); z-index:6; max-width:44vw; opacity:.82; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.18); color:#cfe9ff; font-size:11px; line-height:1.45; padding:6px 9px; border-radius:9px; display:none; word-break:break-word; }
   #crosshair { position:fixed; left:50%; top:50%; width:54px; height:54px; transform:translate(-50%,-50%); z-index:4; pointer-events:none; display:none; }
   #crosshair .ring { position:absolute; inset:8px; border:2px solid rgba(120,230,255,.9); border-radius:50%; box-shadow:0 0 8px rgba(80,200,255,.8), inset 0 0 8px rgba(80,200,255,.5); }
   #crosshair .dot { position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-2.5px; border-radius:50%; background:#ff4757; box-shadow:0 0 6px #ff4757; }
@@ -32,10 +32,10 @@
   #gun.recoil { animation:recoil .16s ease-out; }
   @keyframes recoil { 0% { transform:translateY(0) rotate(0deg); } 35% { transform:translateY(14px) rotate(2.4deg); } 100% { transform:translateY(0) rotate(0deg); } }
   #muzzle { position:fixed; z-index:4; width:90px; height:90px; margin:-45px; border-radius:50%; pointer-events:none; display:none; background:radial-gradient(circle, #fff 0%, #ffe27a 26%, rgba(255,140,0,.75) 48%, transparent 70%); }
-  #controls { position:fixed; right:14px; bottom:calc(86px + env(safe-area-inset-bottom)); z-index:7; display:none; flex-direction:column; align-items:center; gap:12px; }
-  #fireBtn { width:96px; height:96px; border-radius:50%; border:3px solid rgba(255,255,255,.75); background:radial-gradient(circle at 35% 30%, #ff8a8a, #e51f35 62%, #9c0f22); color:#fff; font-size:19px; font-weight:900; letter-spacing:.05em; box-shadow:0 8px 24px rgba(229,31,53,.55); touch-action:none; user-select:none; }
+  #controls { position:fixed; right:12px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:7; display:none; flex-direction:column; align-items:flex-end; gap:8px; }
+  #fireBtn { width:104px; height:88px; border-radius:18px; border:3px solid rgba(255,255,255,.75); background:radial-gradient(circle at 35% 30%, #ff8a8a, #e51f35 62%, #9c0f22); color:#fff; font-size:19px; font-weight:900; letter-spacing:.05em; box-shadow:0 8px 24px rgba(229,31,53,.55); touch-action:none; user-select:none; }
   #fireBtn:active { transform:scale(.94); }
-  .smallBtn { border:1px solid rgba(140,210,255,.55); background:rgba(8,16,34,.72); color:#dff3ff; border-radius:999px; padding:9px 14px; font-size:13px; font-weight:700; }
+  .smallBtn { border:1px solid rgba(140,210,255,.55); background:linear-gradient(180deg,rgba(24,40,68,.88),rgba(8,16,34,.88)); color:#dff3ff; border-radius:10px; padding:7px 10px; font-size:12px; line-height:1.25; font-weight:700; width:104px; box-shadow:0 4px 14px rgba(0,0,0,.4); }
   #ammo { display:none; text-align:center; }
   #rotateHint { position:fixed; left:50%; top:calc(64px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:9; display:none; background:rgba(255,180,0,.92); color:#201400; font-weight:800; font-size:14px; padding:9px 16px; border-radius:999px; white-space:nowrap; pointer-events:none; }
   @media (orientation: portrait) { body.playing #rotateHint { display:block; } }
@@ -56,11 +56,11 @@
     #hud { padding-top:6px; }
     .chip { padding:5px 9px; font-size:13px; }
     #hpWrap { width:104px; }
-    #diag { top:62px; font-size:10px; max-width:46vw; }
-    #gun { width:min(38vw,330px); bottom:-30px; }
-    #controls { bottom:12px; gap:8px; }
-    #fireBtn { width:78px; height:78px; font-size:17px; }
-    .smallBtn { padding:6px 11px; font-size:12px; }
+    #diag { top:60px; font-size:10px; max-width:40vw; padding:5px 8px; }
+    #gun { width:min(34vw,320px); left:13vw; bottom:-20px; }
+    #controls { bottom:10px; gap:6px; }
+    #fireBtn { width:96px; height:76px; font-size:18px; }
+    .smallBtn { padding:5px 8px; font-size:11px; width:96px; }
     #msg { top:25%; font-size:21px; }
     .logo { font-size:34px; }
     .how { display:none; }
@@ -84,24 +84,41 @@
 <div id="crosshair"><div class="ring"></div><div class="tick t1"></div><div class="tick t2"></div><div class="tick t3"></div><div class="tick t4"></div><div class="dot"></div></div>
 <div id="muzzle"></div>
 
-<svg id="gun" viewBox="0 0 320 240" aria-hidden="true">
+<svg id="gun" viewBox="0 0 360 250" aria-hidden="true">
   <defs>
     <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4a5a75"/><stop offset=".45" stop-color="#232f47"/><stop offset="1" stop-color="#101827"/>
+      <stop offset="0" stop-color="#6b7f9e"/><stop offset=".35" stop-color="#33415c"/><stop offset=".7" stop-color="#1a2438"/><stop offset="1" stop-color="#0c1322"/>
+    </linearGradient>
+    <linearGradient id="barrelG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fa5c4"/><stop offset=".5" stop-color="#3c4c68"/><stop offset="1" stop-color="#141e30"/>
     </linearGradient>
     <linearGradient id="glowG" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#59d8ff"/><stop offset="1" stop-color="#8dff57"/>
     </linearGradient>
+    <radialGradient id="coreG" cx=".4" cy=".35" r=".85">
+      <stop offset="0" stop-color="#eaffea"/><stop offset=".45" stop-color="#8dff57"/><stop offset="1" stop-color="#1d7a3a"/>
+    </radialGradient>
   </defs>
-  <path d="M70 118 L238 84 L262 92 L258 118 L214 128 L206 196 L168 202 L158 140 L96 152 L84 196 L48 188 L58 140 Z" fill="url(#bodyG)" stroke="#7fa8cc" stroke-width="2"/>
-  <rect x="238" y="76" width="66" height="22" rx="7" fill="#182238" stroke="#7fa8cc" stroke-width="2"/>
-  <rect x="296" y="82" width="16" height="10" rx="3" fill="#59d8ff"/>
-  <rect x="96" y="104" width="118" height="13" rx="6" fill="url(#glowG)"/>
-  <circle cx="150" cy="128" r="13" fill="#0b1220" stroke="#59d8ff" stroke-width="3"/>
-  <circle cx="150" cy="128" r="5" fill="#8dff57"/>
-  <path d="M120 84 L196 70 L202 84 L128 98 Z" fill="#2b3a57" stroke="#7fa8cc" stroke-width="2"/>
-  <circle cx="188" cy="72" r="7" fill="#ff4757"/>
-  <rect x="70" y="126" width="34" height="9" rx="4" fill="#59d8ff" opacity=".85"/>
+  <path d="M58 150 L84 108 L150 92 L252 78 L268 88 L262 116 L224 126 L214 214 L172 220 L160 146 L108 158 L94 216 L52 206 L62 168 Z" fill="url(#bodyG)" stroke="#93b4d8" stroke-width="2"/>
+  <path d="M84 108 L150 92 L252 78 L246 94 L150 108 L96 120 Z" fill="#ffffff" opacity=".14"/>
+  <rect x="252" y="70" width="82" height="26" rx="8" fill="url(#barrelG)" stroke="#93b4d8" stroke-width="2"/>
+  <rect x="326" y="77" width="20" height="12" rx="4" fill="#59d8ff"/>
+  <rect x="262" y="74" width="8" height="18" fill="#0c1322" opacity=".55"/>
+  <rect x="280" y="74" width="8" height="18" fill="#0c1322" opacity=".55"/>
+  <rect x="298" y="74" width="8" height="18" fill="#0c1322" opacity=".55"/>
+  <path d="M118 92 L206 76 L214 90 L128 106 Z" fill="#22304a" stroke="#93b4d8" stroke-width="2"/>
+  <rect x="188" y="62" width="26" height="16" rx="4" fill="#141e30" stroke="#93b4d8" stroke-width="2"/>
+  <circle cx="201" cy="70" r="5" fill="#ff4757"/>
+  <rect x="96" y="118" width="132" height="14" rx="7" fill="url(#glowG)"/>
+  <rect x="96" y="118" width="132" height="5" rx="2.5" fill="#ffffff" opacity=".5"/>
+  <circle cx="150" cy="146" r="17" fill="#0b1220" stroke="#59d8ff" stroke-width="3"/>
+  <circle cx="150" cy="146" r="9" fill="url(#coreG)"/>
+  <path d="M70 132 L96 126 L94 140 L70 146 Z" fill="#59d8ff" opacity=".9"/>
+  <path d="M176 150 L204 144 L200 196 L182 198 Z" fill="#0c1322" opacity=".5"/>
+  <path d="M74 168 L92 164 L86 202 L70 198 Z" fill="#0c1322" opacity=".5"/>
+  <circle cx="104" cy="104" r="3.5" fill="#cfe6ff"/>
+  <circle cx="232" cy="92" r="3.5" fill="#cfe6ff"/>
+  <circle cx="238" cy="116" r="3.5" fill="#cfe6ff"/>
 </svg>
 
 <div id="controls">
@@ -118,7 +135,7 @@
 <div class="overlay" id="startOverlay">
   <div class="card">
     <div class="logo">LIGHT WAR AR</div>
-    <div><span class="ver">Version 1.0.1 • Landscape</span></div>
+    <div><span class="ver">Version 1.0.2 • Landscape</span></div>
     <p class="sub">ဖုန်း main ကင်မရာကို ဖွင့်ပြီး အခန်းအစစ်ထဲမှာ drone တွေကို ပစ်ရတဲ့ ဂိမ်းပါ။</p>
     <div class="how">
       • ဖုန်းကို လှည့်ပြီး crosshair နဲ့ drone ကို ချိန်ပါ<br>
@@ -210,19 +227,42 @@ function updateHud() {
 }
 
 function angDiff(a, b) { let d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; }
+function quatMul(a, b) {
+  return [
+    a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
+    a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0],
+    a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3],
+    a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2]
+  ];
+}
+function axisQuat(x, y, z, deg) {
+  const h = deg * Math.PI / 360, s = Math.sin(h);
+  return [x*s, y*s, z*s, Math.cos(h)];
+}
+function orientYawPitch(alpha, beta, gamma, screenAngle) {
+  let q = quatMul(axisQuat(0,1,0,alpha), axisQuat(1,0,0,beta));
+  q = quatMul(q, axisQuat(0,0,1,-gamma));
+  q = quatMul(q, axisQuat(1,0,0,-90));
+  q = quatMul(q, axisQuat(0,0,1,-screenAngle));
+  const x=q[0], y=q[1], z=q[2], w=q[3];
+  const fx = -2*(x*z + w*y), fy = -2*(y*z - w*x), fz = -(1 - 2*(x*x + y*y));
+  const yaw = Math.atan2(fx, -fz) * 180 / Math.PI;
+  const pitch = -Math.asin(Math.max(-1, Math.min(1, fy))) * 180 / Math.PI;
+  return { yaw:yaw, pitch:pitch };
+}
+window.__orientTest = orientYawPitch;
 function onOrient(e) {
-  let heading = null;
-  if (typeof e.webkitCompassHeading === "number") heading = e.webkitCompassHeading;
-  else if (e.alpha !== null && e.alpha !== undefined) heading = 360 - e.alpha;
-  if (heading === null || e.beta === null) return;
+  if (e.alpha === null || e.alpha === undefined || e.beta === null || e.gamma === null) return;
+  const screenAngle = (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : (window.orientation || 0);
+  const yp = orientYawPitch(e.alpha, e.beta, e.gamma, screenAngle);
   state.sensor = true;
-  state.rawYaw = heading;
-  state.rawPitch = e.beta - 90;
+  state.rawYaw = yp.yaw;
+  state.rawPitch = yp.pitch;
   if (state._calPending) calibrate();
-  const targetYaw = angDiff(heading, state.yawOff);
-  state.yaw += angDiff(targetYaw, state.yaw) * 0.35;
-  const targetPitch = Math.max(-60, Math.min(60, state.rawPitch - state.pitchOff));
-  state.pitch += (targetPitch - state.pitch) * 0.35;
+  const targetYaw = angDiff(yp.yaw, state.yawOff);
+  if (Math.abs(angDiff(targetYaw, state.yaw)) < 45) state.yaw += angDiff(targetYaw, state.yaw) * 0.4;
+  const targetPitch = Math.max(-60, Math.min(60, yp.pitch - state.pitchOff));
+  state.pitch += (targetPitch - state.pitch) * 0.4;
 }
 function calibrate() {
   if (state.rawYaw !== null) { state.yawOff = state.rawYaw; state.pitchOff = state.rawPitch; state.yaw = 0; state.pitch = 0; state._calPending = false; }
@@ -250,13 +290,13 @@ window.addEventListener("pointerup", () => { drag = null; });
 function spawnDrone(forceCenter) {
   const hp = 2 + Math.min(3, Math.floor(state.wave / 2));
   state.drones.push({
-    az: forceCenter ? 0 : state.yaw + (Math.random() * 90 - 45),
-    el: forceCenter ? 0 : 4 + Math.random() * 24,
-    dist: forceCenter ? 22 : 34 + Math.random() * 10,
+    az: forceCenter ? state.yaw : state.yaw + (Math.random() * 56 - 28),
+    el: forceCenter ? state.pitch : state.pitch + (Math.random() * 16 - 4),
+    dist: forceCenter ? 22 : 30 + Math.random() * 8,
     hp: hp, maxHp: hp, phase: Math.random() * 6.28,
-    strafe: (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 2.4 + state.wave * 0.25),
-    speed: 0.55 + Math.random() * 0.5 + state.wave * 0.07,
-    attackAt: 0, flash: 0, test: !!forceCenter, x:-999, y:-999, r:0
+    strafe: (Math.random() < 0.5 ? -1 : 1) * (1.1 + Math.random() * 1.1 + state.wave * 0.15),
+    speed: 0.32 + Math.random() * 0.3 + state.wave * 0.05,
+    attackAt: 0, chargeAt: 0, flash: 0, test: !!forceCenter, x:-999, y:-999, r:0
   });
 }
 function explode(d) {
@@ -287,7 +327,7 @@ function fire() {
   sfx.laser();
   const gun = $("gun"); gun.classList.remove("recoil"); void gun.offsetWidth; gun.classList.add("recoil");
   const gr = gun.getBoundingClientRect();
-  const tipX = gr.left + gr.width * 0.975, tipY = gr.top + gr.height * 0.37;
+  const tipX = gr.left + gr.width * 0.96, tipY = gr.top + gr.height * 0.33;
   const mz = $("muzzle");
   mz.style.left = tipX + "px"; mz.style.top = tipY + "px"; mz.style.display = "block";
   setTimeout(() => { mz.style.display = "none"; }, 60);
@@ -297,11 +337,11 @@ function fire() {
     droneScreen(d);
     if (!d.visible) continue;
     const dd = Math.hypot(d.x - W / 2, d.y - H / 2);
-    if (dd < d.r * 1.25 && dd < bestDist) { best = d; bestDist = dd; }
+    if (dd < d.r * 1.9 && dd < bestDist) { best = d; bestDist = dd; }
   }
   state.beams.push({ x1: tipX, y1: tipY, x2: best ? best.x : W / 2, y2: best ? best.y : H / 2, t:0, hit: !!best });
   if (best) {
-    state.hits++; best.hp--; best.flash = 1; sfx.hit();
+    state.hits++; best.hp--; best.flash = 1; best.chargeAt = 0; best.attackAt = performance.now() + 1600; sfx.hit();
     if (navigator.vibrate) navigator.vibrate(35);
     if (best.hp <= 0) {
       explode(best); sfx.boom();
@@ -379,14 +419,21 @@ function loop(now) {
   let locked = false;
   for (const d of state.drones) {
     if (!d.test) {
+      const relAzNow = angDiff(d.az, state.yaw);
+      if (Math.abs(relAzNow) > 34) d.strafe = (relAzNow > 0 ? -1 : 1) * Math.abs(d.strafe);
       d.az += d.strafe * dt;
-      if (Math.abs(angDiff(d.az, state.yaw)) > 62) d.strafe *= -1;
-      d.el += Math.sin(now / 700 + d.phase) * dt * 3;
-      d.el = Math.max(-6, Math.min(38, d.el));
-      d.dist -= d.speed * dt;
-      if (d.dist < 11 && now > d.attackAt) {
-        d.attackAt = now + 1700; d.dist = 15;
-        state.hp -= 7; sfx.hurt();
+      const relElNow = d.el - state.pitch;
+      d.el += Math.sin(now / 800 + d.phase) * dt * 2.2;
+      if (relElNow > 16) d.el -= dt * 6;
+      if (relElNow < -12) d.el += dt * 6;
+      if (d.dist > 16) d.dist -= d.speed * dt;
+      if (d.dist <= 16.5 && now > d.attackAt && !d.chargeAt) {
+        d.chargeAt = now + 900;
+        showMsg("Drone ပစ်တော့မယ် — အရင်ပစ်!", "#ffb347");
+      }
+      if (d.chargeAt && now > d.chargeAt) {
+        d.chargeAt = 0; d.attackAt = now + 2800; d.dist = 21;
+        state.hp -= 5; sfx.hurt();
         $("damageFlash").style.opacity = 1; setTimeout(() => { $("damageFlash").style.opacity = 0; }, 170);
         if (navigator.vibrate) navigator.vibrate(90);
         showMsg("အသက်လျော့တယ်!", "#ff8a8a"); updateHud();
@@ -395,7 +442,7 @@ function loop(now) {
     }
     d.flash = Math.max(0, d.flash - dt * 7);
     droneScreen(d);
-    if (d.visible && Math.hypot(d.x - W / 2, d.y - H / 2) < d.r * 1.25) locked = true;
+    if (d.visible && Math.hypot(d.x - W / 2, d.y - H / 2) < d.r * 1.9) locked = true;
     if (d.visible) drawDrone(d, now);
     else {
       const ex = Math.max(34, Math.min(W - 34, d.x)), ey = Math.max(90, Math.min(H - 150, d.y));
@@ -428,7 +475,7 @@ requestAnimationFrame(loop);
 
 function updateDiag() {
   if (!state.running) return;
-  $("diag").textContent = "Version 1.0.1 • " + (state.demo ? "ကင်မရာမပါ စမ်းသပ်" : "ကင်မရာ: " + state.camLabel + " " + state.camInfo) +
+  $("diag").textContent = "Version 1.0.2 • " + (state.demo ? "ကင်မရာမပါ စမ်းသပ်" : "ကင်မရာ: " + state.camLabel + " " + state.camInfo) +
     " • sensor: " + (state.sensor ? "ရတယ်" : "မရသေး (လက်နဲ့ဆွဲပါ)") + " • " + fps + " fps";
 }
 
@@ -521,7 +568,7 @@ $("camBtn").addEventListener("click", async () => {
 const fireBtn = $("fireBtn");
 fireBtn.addEventListener("pointerdown", e => { e.preventDefault(); initAudio(); state.firing = true; fire(); });
 window.addEventListener("pointerup", () => { state.firing = false; });
-fireBtn.addEventListener("pointerleave", () => { state.firing = false; });
+fireBtn.addEventListener("pointercancel", () => { state.firing = false; });
 document.addEventListener("visibilitychange", () => { if (document.hidden) state.firing = false; });
 
 const params = new URLSearchParams(location.search);
