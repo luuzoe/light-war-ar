@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Light War AR — စမ်းသပ်ဗားရှင်း V1</title>
+<title>Light War AR — Version 1.0.1</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2742%27 fill=%27%23e51f35%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2718%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -118,7 +118,7 @@
 <div class="overlay" id="startOverlay">
   <div class="card">
     <div class="logo">LIGHT WAR AR</div>
-    <div><span class="ver">စမ်းသပ်ဗားရှင်း V2 • Landscape</span></div>
+    <div><span class="ver">Version 1.0.1 • Landscape</span></div>
     <p class="sub">ဖုန်း main ကင်မရာကို ဖွင့်ပြီး အခန်းအစစ်ထဲမှာ drone တွေကို ပစ်ရတဲ့ ဂိမ်းပါ။</p>
     <div class="how">
       • ဖုန်းကို လှည့်ပြီး crosshair နဲ့ drone ကို ချိန်ပါ<br>
@@ -428,7 +428,7 @@ requestAnimationFrame(loop);
 
 function updateDiag() {
   if (!state.running) return;
-  $("diag").textContent = "V2 • " + (state.demo ? "ကင်မရာမပါ စမ်းသပ်" : "ကင်မရာ: " + state.camLabel + " " + state.camInfo) +
+  $("diag").textContent = "Version 1.0.1 • " + (state.demo ? "ကင်မရာမပါ စမ်းသပ်" : "ကင်မရာ: " + state.camLabel + " " + state.camInfo) +
     " • sensor: " + (state.sensor ? "ရတယ်" : "မရသေး (လက်နဲ့ဆွဲပါ)") + " • " + fps + " fps";
 }
 
