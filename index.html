@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Light War AR — စမ်းသပ်ဗားရှင်း V1</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2742%27 fill=%27%23e51f35%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2718%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#05070d; font-family: system-ui, "Noto Sans Myanmar", sans-serif; color:#fff; }
+  #cam { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; background:#05070d; }
+  #game { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
+  #vignette { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.45) 100%); }
+  #damageFlash { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 40%, rgba(255,30,30,.55) 100%); opacity:0; transition:opacity .12s; }
+  #hud { position:fixed; top:0; left:0; right:0; padding:calc(10px + env(safe-area-inset-top)) 12px 0; display:none; justify-content:space-between; align-items:flex-start; pointer-events:none; z-index:5; }
+  .chip { background:rgba(8,12,24,.62); border:1px solid rgba(120,200,255,.35); border-radius:12px; padding:7px 11px; font-size:14px; font-weight:700; backdrop-filter: blur(4px); }
+  .chip small { display:block; font-size:10px; font-weight:600; color:#9fd8ff; letter-spacing:.06em; }
+  #hpWrap { width:128px; }
+  #hpBarBg { height:9px; border-radius:5px; background:rgba(255,255,255,.18); margin-top:5px; overflow:hidden; }
+  #hpBar { height:100%; width:100%; border-radius:5px; background:linear-gradient(90deg,#22e584,#8dff57); transition:width .25s; }
+  #diag { position:fixed; left:10px; top:calc(92px + env(safe-area-inset-top)); z-index:6; max-width:62vw; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.18); color:#cfe9ff; font-size:11px; line-height:1.45; padding:6px 9px; border-radius:9px; display:none; word-break:break-word; }
+  #crosshair { position:fixed; left:50%; top:50%; width:54px; height:54px; transform:translate(-50%,-50%); z-index:4; pointer-events:none; display:none; }
+  #crosshair .ring { position:absolute; inset:8px; border:2px solid rgba(120,230,255,.9); border-radius:50%; box-shadow:0 0 8px rgba(80,200,255,.8), inset 0 0 8px rgba(80,200,255,.5); }
+  #crosshair .dot { position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-2.5px; border-radius:50%; background:#ff4757; box-shadow:0 0 6px #ff4757; }
+  #crosshair .tick { position:absolute; background:rgba(120,230,255,.95); }
+  #crosshair .t1 { left:50%; top:0; width:2px; height:10px; margin-left:-1px; }
+  #crosshair .t2 { left:50%; bottom:0; width:2px; height:10px; margin-left:-1px; }
+  #crosshair .t3 { top:50%; left:0; height:2px; width:10px; margin-top:-1px; }
+  #crosshair .t4 { top:50%; right:0; height:2px; width:10px; margin-top:-1px; }
+  #crosshair.locked .ring { border-color:#ff4757; box-shadow:0 0 12px rgba(255,71,87,.9); }
+  #gun { position:fixed; left:3vw; bottom:-24px; width:min(58vw,360px); z-index:4; pointer-events:none; display:none; filter:drop-shadow(0 10px 18px rgba(0,0,0,.55)); transform-origin:70% 90%; }
+  #gun.recoil { animation:recoil .16s ease-out; }
+  @keyframes recoil { 0% { transform:translateY(0) rotate(0deg); } 35% { transform:translateY(14px) rotate(2.4deg); } 100% { transform:translateY(0) rotate(0deg); } }
+  #muzzle { position:fixed; z-index:4; width:90px; height:90px; margin:-45px; border-radius:50%; pointer-events:none; display:none; background:radial-gradient(circle, #fff 0%, #ffe27a 26%, rgba(255,140,0,.75) 48%, transparent 70%); }
+  #controls { position:fixed; right:14px; bottom:calc(86px + env(safe-area-inset-bottom)); z-index:7; display:none; flex-direction:column; align-items:center; gap:12px; }
+  #fireBtn { width:96px; height:96px; border-radius:50%; border:3px solid rgba(255,255,255,.75); background:radial-gradient(circle at 35% 30%, #ff8a8a, #e51f35 62%, #9c0f22); color:#fff; font-size:19px; font-weight:900; letter-spacing:.05em; box-shadow:0 8px 24px rgba(229,31,53,.55); touch-action:none; user-select:none; }
+  #fireBtn:active { transform:scale(.94); }
+  .smallBtn { border:1px solid rgba(140,210,255,.55); background:rgba(8,16,34,.72); color:#dff3ff; border-radius:999px; padding:9px 14px; font-size:13px; font-weight:700; }
+  #ammo { display:none; text-align:center; }
+  #msg { position:fixed; left:50%; top:19%; transform:translateX(-50%); z-index:8; font-size:26px; font-weight:900; text-shadow:0 2px 14px rgba(0,0,0,.8); opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
+  .overlay { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(180deg, rgba(4,8,20,.88), rgba(10,4,26,.92)); }
+  .card { width:min(430px,100%); text-align:center; }
+  .logo { font-size:42px; font-weight:1000; letter-spacing:.04em; line-height:1.08; background:linear-gradient(90deg,#59d8ff,#8dff57,#ffe27a); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+  .ver { display:inline-block; margin-top:10px; padding:4px 12px; border-radius:999px; border:1px solid rgba(140,210,255,.5); color:#bfeaff; font-size:13px; font-weight:700; }
+  .sub { margin:16px 4px 4px; font-size:16px; line-height:1.65; color:#e8f4ff; }
+  .how { text-align:left; margin:18px auto 6px; max-width:360px; font-size:14.5px; line-height:1.75; color:#cfe6ff; }
+  .bigBtn { display:block; width:100%; margin-top:14px; padding:17px; border:none; border-radius:16px; font-size:18px; font-weight:900; color:#04121f; background:linear-gradient(90deg,#59d8ff,#8dff57); box-shadow:0 10px 28px rgba(80,220,160,.35); }
+  .ghostBtn { display:block; width:100%; margin-top:11px; padding:15px; border-radius:16px; font-size:16px; font-weight:800; color:#dff3ff; background:transparent; border:1.5px solid rgba(140,210,255,.6); }
+  .note { margin-top:16px; font-size:12.5px; line-height:1.6; color:#93a9c4; }
+  #err { display:none; margin-top:14px; padding:11px 13px; border-radius:12px; background:rgba(229,31,53,.16); border:1px solid rgba(255,120,130,.55); color:#ffd7da; font-size:13.5px; line-height:1.6; text-align:left; }
+  #overOverlay { display:none; }
+  #finalScore { font-size:52px; font-weight:1000; margin:8px 0 2px; }
+  @media (max-height: 500px) {
+    #hud { padding-top:6px; }
+    .chip { padding:5px 9px; font-size:13px; }
+    #hpWrap { width:104px; }
+    #diag { top:62px; font-size:10px; max-width:46vw; }
+    #gun { width:min(38vw,330px); bottom:-30px; }
+    #controls { bottom:12px; gap:8px; }
+    #fireBtn { width:78px; height:78px; font-size:17px; }
+    .smallBtn { padding:6px 11px; font-size:12px; }
+    #msg { top:25%; font-size:21px; }
+    .logo { font-size:34px; }
+    .how { display:none; }
+    .bigBtn { padding:13px; margin-top:10px; }
+    .ghostBtn { padding:11px; margin-top:8px; }
+  }
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+<div id="damageFlash"></div>
+
+<div id="hud">
+  <div class="chip" id="hpWrap"><small>အသက် HP</small><span id="hpNum">100</span><div id="hpBarBg"><div id="hpBar"></div></div></div>
+  <div class="chip"><small>အမှတ် SCORE</small><span id="scoreNum">0</span></div>
+  <div class="chip"><small>အဆင့် WAVE</small><span id="waveNum">1</span></div>
+</div>
+
+<div id="crosshair"><div class="ring"></div><div class="tick t1"></div><div class="tick t2"></div><div class="tick t3"></div><div class="tick t4"></div><div class="dot"></div></div>
+<div id="muzzle"></div>
+
+<svg id="gun" viewBox="0 0 320 240" aria-hidden="true">
+  <defs>
+    <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5a75"/><stop offset=".45" stop-color="#232f47"/><stop offset="1" stop-color="#101827"/>
+    </linearGradient>
+    <linearGradient id="glowG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#59d8ff"/><stop offset="1" stop-color="#8dff57"/>
+    </linearGradient>
+  </defs>
+  <path d="M70 118 L238 84 L262 92 L258 118 L214 128 L206 196 L168 202 L158 140 L96 152 L84 196 L48 188 L58 140 Z" fill="url(#bodyG)" stroke="#7fa8cc" stroke-width="2"/>
+  <rect x="238" y="76" width="66" height="22" rx="7" fill="#182238" stroke="#7fa8cc" stroke-width="2"/>
+  <rect x="296" y="82" width="16" height="10" rx="3" fill="#59d8ff"/>
+  <rect x="96" y="104" width="118" height="13" rx="6" fill="url(#glowG)"/>
+  <circle cx="150" cy="128" r="13" fill="#0b1220" stroke="#59d8ff" stroke-width="3"/>
+  <circle cx="150" cy="128" r="5" fill="#8dff57"/>
+  <path d="M120 84 L196 70 L202 84 L128 98 Z" fill="#2b3a57" stroke="#7fa8cc" stroke-width="2"/>
+  <circle cx="188" cy="72" r="7" fill="#ff4757"/>
+  <rect x="70" y="126" width="34" height="9" rx="4" fill="#59d8ff" opacity=".85"/>
+</svg>
+
+<div id="controls">
+  <div id="ammo" class="chip"><small>ကျည် AMMO</small><span id="ammoNum">12 / 12</span></div>
+  <button class="smallBtn" id="camBtn" type="button">ကင်မရာ ပြောင်း</button>
+  <button class="smallBtn" id="calBtn" type="button">အလယ်ပြန်ချိန်</button>
+  <button class="smallBtn" id="reloadBtn" type="button">ကျည်ပြန်ဖြည့်</button>
+  <button id="fireBtn" type="button">ပစ်</button>
+</div>
+<div id="diag"></div>
+<div id="msg"></div>
+
+<div class="overlay" id="startOverlay">
+  <div class="card">
+    <div class="logo">LIGHT WAR AR</div>
+    <div><span class="ver">စမ်းသပ်ဗားရှင်း V1</span></div>
+    <p class="sub">ဖုန်း main ကင်မရာကို ဖွင့်ပြီး အခန်းအစစ်ထဲမှာ drone တွေကို ပစ်ရတဲ့ ဂိမ်းပါ။</p>
+    <div class="how">
+      • ဖုန်းကို လှည့်ပြီး crosshair နဲ့ drone ကို ချိန်ပါ<br>
+      • အနီရောင် <b>ပစ်</b> ခလုတ်ကို နှိပ်ပါ<br>
+      • drone နီးလာရင် ကိုယ့်အသက် လျော့မယ်
+    </div>
+    <div id="err"></div>
+    <button class="bigBtn" id="startCamBtn" type="button">ကင်မရာနဲ့ စမယ်</button>
+    <button class="ghostBtn" id="startDemoBtn" type="button">ကင်မရာမပါဘဲ စမ်းမယ်</button>
+    <p class="note">ကိုယ့်အခန်း၊ ကိုယ့်ခြံထဲမှာပဲ ဆော့ပါ။ လူစည်ကားတဲ့နေရာမှာ ဖုန်းကို သေနတ်လို ချိန်ပြီး မဆော့ပါနဲ့။</p>
+  </div>
+</div>
+
+<div class="overlay" id="overOverlay">
+  <div class="card">
+    <div class="logo">ဂိမ်းပြီးပြီ</div>
+    <div id="finalScore">0</div>
+    <p class="sub" id="finalText"></p>
+    <button class="bigBtn" id="againBtn" type="button">နောက်တစ်ပွဲ ဆော့မယ်</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const video = $("cam"), canvas = $("game"), ctx = canvas.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener("resize", resize); resize();
+
+const state = {
+  running:false, demo:false, hp:100, score:0, kills:0, wave:1,
+  ammo:12, reloading:false, lastShot:0, firing:false,
+  yaw:0, pitch:0, rawYaw:null, rawPitch:null, yawOff:0, pitchOff:0,
+  sensor:false, drones:[], particles:[], beams:[], spawnAt:0,
+  camLabel:"-", camInfo:"-", shots:0, hits:0
+};
+window.__game = state;
+
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(f1, f2, dur, type, vol) {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(f2, 1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+}
+function noise(dur, vol, freq) {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime, len = Math.floor(audioCtx.sampleRate * dur);
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq;
+  const g = audioCtx.createGain(); g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start(t);
+}
+const sfx = {
+  laser() { tone(920, 180, 0.14, "square", 0.12); noise(0.08, 0.05, 4000); },
+  hit() { tone(1400, 900, 0.07, "sine", 0.16); },
+  boom() { noise(0.45, 0.3, 700); tone(160, 40, 0.4, "sine", 0.22); },
+  hurt() { tone(220, 90, 0.18, "sawtooth", 0.14); },
+  reload() { tone(500, 300, 0.07, "square", 0.08); setTimeout(() => tone(700, 1000, 0.07, "square", 0.08), 500); },
+  empty() { tone(1200, 1200, 0.04, "square", 0.06); }
+};
+
+function showMsg(text, color) {
+  const m = $("msg"); m.textContent = text; m.style.color = color || "#fff"; m.style.opacity = 1;
+  clearTimeout(showMsg._t); showMsg._t = setTimeout(() => { m.style.opacity = 0; }, 1100);
+}
+function updateHud() {
+  $("hpNum").textContent = Math.max(0, Math.round(state.hp));
+  $("hpBar").style.width = Math.max(0, state.hp) + "%";
+  $("hpBar").style.background = state.hp > 45 ? "linear-gradient(90deg,#22e584,#8dff57)" : "linear-gradient(90deg,#ff4757,#ffb347)";
+  $("scoreNum").textContent = state.score;
+  $("waveNum").textContent = state.wave;
+  $("ammoNum").textContent = state.reloading ? "ဖြည့်နေတယ်…" : state.ammo + " / 12";
+}
+
+function angDiff(a, b) { let d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; }
+function onOrient(e) {
+  let heading = null;
+  if (typeof e.webkitCompassHeading === "number") heading = e.webkitCompassHeading;
+  else if (e.alpha !== null && e.alpha !== undefined) heading = 360 - e.alpha;
+  if (heading === null || e.beta === null) return;
+  state.sensor = true;
+  state.rawYaw = heading;
+  state.rawPitch = e.beta - 90;
+  if (state._calPending) calibrate();
+  const targetYaw = angDiff(heading, state.yawOff);
+  state.yaw += angDiff(targetYaw, state.yaw) * 0.35;
+  const targetPitch = Math.max(-60, Math.min(60, state.rawPitch - state.pitchOff));
+  state.pitch += (targetPitch - state.pitch) * 0.35;
+}
+function calibrate() {
+  if (state.rawYaw !== null) { state.yawOff = state.rawYaw; state.pitchOff = state.rawPitch; state.yaw = 0; state.pitch = 0; state._calPending = false; }
+  else { state._calPending = true; }
+}
+async function enableSensor() {
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      await DeviceOrientationEvent.requestPermission();
+    }
+  } catch (e) { }
+  window.addEventListener("deviceorientationabsolute", onOrient, true);
+  window.addEventListener("deviceorientation", onOrient, true);
+}
+
+let drag = null;
+canvas.addEventListener("pointerdown", e => { drag = { x:e.clientX, y:e.clientY, yaw:state.yaw, pitch:state.pitch }; });
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  state.yaw = drag.yaw - (e.clientX - drag.x) * 0.09;
+  state.pitch = Math.max(-60, Math.min(60, drag.pitch + (e.clientY - drag.y) * 0.09));
+});
+window.addEventListener("pointerup", () => { drag = null; });
+
+function spawnDrone(forceCenter) {
+  const hp = 2 + Math.min(3, Math.floor(state.wave / 2));
+  state.drones.push({
+    az: forceCenter ? 0 : state.yaw + (Math.random() * 90 - 45),
+    el: forceCenter ? 0 : 4 + Math.random() * 24,
+    dist: forceCenter ? 22 : 34 + Math.random() * 10,
+    hp: hp, maxHp: hp, phase: Math.random() * 6.28,
+    strafe: (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 2.4 + state.wave * 0.25),
+    speed: 0.55 + Math.random() * 0.5 + state.wave * 0.07,
+    attackAt: 0, flash: 0, test: !!forceCenter, x:-999, y:-999, r:0
+  });
+}
+function explode(d) {
+  for (let i = 0; i < 42; i++) {
+    const a = Math.random() * 6.28, s = 40 + Math.random() * 260;
+    state.particles.push({ x:d.x, y:d.y, vx:Math.cos(a) * s, vy:Math.sin(a) * s - 40, life:0.7 + Math.random() * 0.5, t:0, r:2 + Math.random() * 4, c:["#ffe27a","#ff8c42","#ff4757","#9fe8ff"][i % 4] });
+  }
+}
+
+function droneScreen(d) {
+  const relAz = angDiff(d.az, state.yaw);
+  const relEl = d.el - state.pitch;
+  const fovH = W > H ? 78 : 58, fovV = W > H ? 48 : 72;
+  d.x = W / 2 + relAz / fovH * W;
+  d.y = H / 2 - relEl / fovV * H;
+  d.r = Math.max(17, Math.min(96, 1150 / d.dist)) * Math.min(W, H) / 390;
+  d.visible = Math.abs(relAz) < fovH * 0.75 && Math.abs(relEl) < fovV * 0.75;
+  return d;
+}
+
+function fire() {
+  if (!state.running) return;
+  const now = performance.now();
+  if (now - state.lastShot < 190) return;
+  if (state.reloading) return;
+  if (state.ammo <= 0) { sfx.empty(); reload(); return; }
+  state.lastShot = now; state.ammo--; state.shots++;
+  sfx.laser();
+  const gun = $("gun"); gun.classList.remove("recoil"); void gun.offsetWidth; gun.classList.add("recoil");
+  const gr = gun.getBoundingClientRect();
+  const tipX = gr.left + gr.width * 0.975, tipY = gr.top + gr.height * 0.37;
+  const mz = $("muzzle");
+  mz.style.left = tipX + "px"; mz.style.top = tipY + "px"; mz.style.display = "block";
+  setTimeout(() => { mz.style.display = "none"; }, 60);
+  if (navigator.vibrate) navigator.vibrate(18);
+  let best = null, bestDist = 1e9;
+  for (const d of state.drones) {
+    droneScreen(d);
+    if (!d.visible) continue;
+    const dd = Math.hypot(d.x - W / 2, d.y - H / 2);
+    if (dd < d.r * 1.25 && dd < bestDist) { best = d; bestDist = dd; }
+  }
+  state.beams.push({ x1: tipX, y1: tipY, x2: best ? best.x : W / 2, y2: best ? best.y : H / 2, t:0, hit: !!best });
+  if (best) {
+    state.hits++; best.hp--; best.flash = 1; sfx.hit();
+    if (navigator.vibrate) navigator.vibrate(35);
+    if (best.hp <= 0) {
+      explode(best); sfx.boom();
+      state.drones = state.drones.filter(x => x !== best);
+      state.kills++; state.score += 100;
+      const newWave = Math.floor(state.kills / 5) + 1;
+      if (newWave !== state.wave) { state.wave = newWave; showMsg("အဆင့် " + newWave + " !", "#8dff57"); }
+      else showMsg("+100", "#ffe27a");
+    }
+  }
+  updateHud();
+  if (state.ammo === 0) reload();
+}
+function reload() {
+  if (state.reloading || state.ammo === 12) return;
+  state.reloading = true; sfx.reload(); updateHud();
+  setTimeout(() => { state.ammo = 12; state.reloading = false; updateHud(); }, 1150);
+}
+
+function drawDemoRoom() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#1b2a4a"); g.addColorStop(0.55, "#24365e"); g.addColorStop(1, "#0d1526");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const horizon = H * 0.56 + state.pitch * 4, shift = -state.yaw * 6;
+  ctx.strokeStyle = "rgba(120,200,255,.28)"; ctx.lineWidth = 1.5;
+  for (let i = -8; i <= 8; i++) {
+    ctx.beginPath(); ctx.moveTo(W / 2 + i * 46 + shift % 46, horizon); ctx.lineTo(W / 2 + i * 190 + shift % 190, H); ctx.stroke();
+  }
+  for (let i = 0; i < 7; i++) {
+    const y = horizon + Math.pow(i / 6, 1.7) * (H - horizon);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+}
+
+function drawDrone(d, now) {
+  const r = d.r, bob = Math.sin(now / 260 + d.phase) * r * 0.07, y = d.y + bob;
+  ctx.save(); ctx.translate(d.x, y);
+  ctx.strokeStyle = "rgba(10,16,28,.9)"; ctx.lineWidth = Math.max(3, r * 0.13); ctx.lineCap = "round";
+  const arms = [[-1,-0.55],[1,-0.55],[-1,0.5],[1,0.5]];
+  for (const a of arms) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(a[0] * r * 1.05, a[1] * r); ctx.stroke(); }
+  for (const a of arms) {
+    const rx = a[0] * r * 1.12, ry = a[1] * r * 1.05;
+    ctx.fillStyle = "rgba(180,220,255,.32)";
+    ctx.beginPath(); ctx.ellipse(rx, ry, r * 0.52, r * 0.13, Math.sin(now / 28 + d.phase) * 0.16, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#141e30"; ctx.beginPath(); ctx.arc(rx, ry, r * 0.16, 0, 6.29); ctx.fill();
+    ctx.fillStyle = a[0] < 0 ? "#ff4757" : "#39ff88";
+    ctx.beginPath(); ctx.arc(rx, ry + r * 0.2, Math.max(2, r * 0.07), 0, 6.29); ctx.fill();
+  }
+  const bg = ctx.createLinearGradient(0, -r * 0.55, 0, r * 0.6);
+  if (d.flash > 0) { bg.addColorStop(0, "#ffffff"); bg.addColorStop(1, "#ffd2d2"); }
+  else { bg.addColorStop(0, "#5a6d8c"); bg.addColorStop(0.5, "#26334d"); bg.addColorStop(1, "#111a2c"); }
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.ellipse(0, 0, r * 0.78, r * 0.52, 0, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "rgba(140,210,255,.75)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#0a0f1a"; ctx.beginPath(); ctx.arc(0, r * 0.1, r * 0.3, 0, 6.29); ctx.fill();
+  ctx.fillStyle = d.flash > 0 ? "#fff" : "#ff2233";
+  ctx.beginPath(); ctx.arc(0, r * 0.1, r * 0.16 + Math.sin(now / 180) * r * 0.025, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(-r * 0.06, r * 0.03, r * 0.045, 0, 6.29); ctx.fill();
+  ctx.restore();
+  const bw = r * 1.5;
+  ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(d.x - bw / 2, y - r * 1.05, bw, 6);
+  ctx.fillStyle = "#39ff88"; ctx.fillRect(d.x - bw / 2, y - r * 1.05, bw * Math.max(0, d.hp) / d.maxHp, 6);
+}
+
+let lastT = 0, frames = 0, fps = 0, fpsAt = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0.016); lastT = now;
+  frames++; if (now - fpsAt > 600) { fps = Math.round(frames * 1000 / (now - fpsAt)); frames = 0; fpsAt = now; updateDiag(); }
+  ctx.clearRect(0, 0, W, H);
+  if (!state.running) return;
+  if (state.demo) drawDemoRoom();
+  const maxDrones = Math.min(5, 1 + state.wave);
+  if (now > state.spawnAt && state.drones.length < maxDrones) { spawnDrone(false); state.spawnAt = now + Math.max(900, 2400 - state.wave * 220); }
+  let locked = false;
+  for (const d of state.drones) {
+    if (!d.test) {
+      d.az += d.strafe * dt;
+      if (Math.abs(angDiff(d.az, state.yaw)) > 62) d.strafe *= -1;
+      d.el += Math.sin(now / 700 + d.phase) * dt * 3;
+      d.el = Math.max(-6, Math.min(38, d.el));
+      d.dist -= d.speed * dt;
+      if (d.dist < 11 && now > d.attackAt) {
+        d.attackAt = now + 1700; d.dist = 15;
+        state.hp -= 7; sfx.hurt();
+        $("damageFlash").style.opacity = 1; setTimeout(() => { $("damageFlash").style.opacity = 0; }, 170);
+        if (navigator.vibrate) navigator.vibrate(90);
+        showMsg("အသက်လျော့တယ်!", "#ff8a8a"); updateHud();
+        if (state.hp <= 0) gameOver();
+      }
+    }
+    d.flash = Math.max(0, d.flash - dt * 7);
+    droneScreen(d);
+    if (d.visible && Math.hypot(d.x - W / 2, d.y - H / 2) < d.r * 1.25) locked = true;
+    if (d.visible) drawDrone(d, now);
+    else {
+      const ex = Math.max(34, Math.min(W - 34, d.x)), ey = Math.max(90, Math.min(H - 150, d.y));
+      ctx.fillStyle = "rgba(255,71,87,.92)";
+      ctx.beginPath(); ctx.arc(ex, ey, 15, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "900 15px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(d.x < W / 2 ? "◀" : "▶", ex, ey + 5);
+    }
+  }
+  $("crosshair").classList.toggle("locked", locked);
+  for (const b of state.beams) {
+    b.t += dt;
+    ctx.strokeStyle = b.hit ? "rgba(141,255,87,.95)" : "rgba(89,216,255,.9)";
+    ctx.lineWidth = 4; ctx.lineCap = "round";
+    ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+  state.beams = state.beams.filter(b => b.t < 0.11);
+  for (const p of state.particles) {
+    p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt;
+    ctx.globalAlpha = Math.max(0, 1 - p.t / p.life);
+    ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  state.particles = state.particles.filter(p => p.t < p.life);
+  if (state.firing) fire();
+}
+requestAnimationFrame(loop);
+
+function updateDiag() {
+  if (!state.running) return;
+  $("diag").textContent = "V1 • " + (state.demo ? "ကင်မရာမပါ စမ်းသပ်" : "ကင်မရာ: " + state.camLabel + " " + state.camInfo) +
+    " • sensor: " + (state.sensor ? "ရတယ်" : "မရသေး (လက်နဲ့ဆွဲပါ)") + " • " + fps + " fps";
+}
+
+let stream = null, rearCams = [], camIdx = 0;
+async function startCamera(deviceId) {
+  const tries = [];
+  if (deviceId) tries.push({ video:{ deviceId:{ exact:deviceId }, width:{ ideal:1280 }, height:{ ideal:720 } }, audio:false });
+  tries.push({ video:{ facingMode:{ exact:"environment" }, width:{ ideal:1280 }, height:{ ideal:720 } }, audio:false });
+  tries.push({ video:{ facingMode:{ ideal:"environment" } }, audio:false });
+  let lastErr = null;
+  for (const c of tries) {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia(c);
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = s; video.srcObject = s;
+      await video.play();
+      const track = s.getVideoTracks()[0], st = track.getSettings ? track.getSettings() : {};
+      state.camLabel = track.label || "rear camera";
+      state.camInfo = (st.width || video.videoWidth || "?") + "×" + (st.height || video.videoHeight || "?") +
+        (st.frameRate ? " " + Math.round(st.frameRate) + "fps" : "") + (st.facingMode ? " " + st.facingMode : "");
+      try {
+        const devs = await navigator.mediaDevices.enumerateDevices();
+        rearCams = devs.filter(d => d.kind === "videoinput" && !/front|user|selfie/i.test(d.label));
+        if (!rearCams.length) rearCams = devs.filter(d => d.kind === "videoinput");
+      } catch (e) { }
+      updateDiag();
+      return true;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("camera failed");
+}
+
+function beginGame(demo) {
+  state.demo = demo; state.running = true;
+  state.hp = 100; state.score = 0; state.kills = 0; state.wave = 1;
+  state.ammo = 12; state.reloading = false; state.drones = []; state.particles = []; state.beams = [];
+  state.shots = 0; state.hits = 0; state.spawnAt = performance.now() + 500;
+  $("startOverlay").style.display = "none";
+  $("overOverlay").style.display = "none";
+  $("hud").style.display = "flex";
+  $("crosshair").style.display = "block";
+  $("gun").style.display = "block";
+  $("controls").style.display = "flex";
+  $("ammo").style.display = "block";
+  $("diag").style.display = "block";
+  $("camBtn").style.display = demo ? "none" : "block";
+  updateHud(); updateDiag();
+  showMsg("Drone တွေကို ပစ်!", "#8dff57");
+  const q = new URLSearchParams(location.search);
+  if (q.get("test") === "1") spawnDrone(true);
+}
+function gameOver() {
+  state.running = false; state.firing = false;
+  $("finalScore").textContent = state.score;
+  $("finalText").textContent = "Drone " + state.kills + " ကောင် ပစ်ချခဲ့တယ် • အဆင့် " + state.wave + " အထိ ရောက်ခဲ့တယ်";
+  $("overOverlay").style.display = "flex";
+}
+
+$("startCamBtn").addEventListener("click", async () => {
+  initAudio(); $("err").style.display = "none";
+  $("startCamBtn").textContent = "ကင်မရာ ဖွင့်နေတယ်…";
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("ဒီ browser မှာ ကင်မရာ သုံးလို့မရဘူး");
+    await enableSensor();
+    await startCamera(null);
+    calibrate();
+    beginGame(false);
+  } catch (e) {
+    const err = $("err");
+    err.style.display = "block";
+    err.textContent = "ကင်မရာ ဖွင့်မရဘူး (" + (e && e.name ? e.name : e) + ")။ Chrome မှာ ဖွင့်ပြီး ကင်မရာ permission ကို Allow လုပ်ပေးပါ။ ဒါမှမဟုတ် အောက်က ကင်မရာမပါတဲ့ စမ်းသပ်ဗားရှင်းနဲ့ အရင် ဆော့ကြည့်ပါ။";
+    $("startCamBtn").textContent = "ကင်မရာနဲ့ စမယ်";
+  }
+});
+$("startDemoBtn").addEventListener("click", async () => { initAudio(); await enableSensor(); calibrate(); beginGame(true); });
+$("againBtn").addEventListener("click", () => { initAudio(); calibrate(); beginGame(state.demo); });
+$("reloadBtn").addEventListener("click", reload);
+$("calBtn").addEventListener("click", () => { calibrate(); showMsg("အလယ် ပြန်ချိန်ပြီ", "#9fe8ff"); });
+$("camBtn").addEventListener("click", async () => {
+  if (rearCams.length < 2) { showMsg("ကင်မရာ တစ်လုံးပဲ တွေ့တယ်", "#ffe27a"); return; }
+  camIdx = (camIdx + 1) % rearCams.length;
+  try { await startCamera(rearCams[camIdx].deviceId); showMsg("ကင်မရာ ပြောင်းပြီ", "#9fe8ff"); }
+  catch (e) { showMsg("ကင်မရာ ပြောင်းမရဘူး", "#ff8a8a"); }
+});
+const fireBtn = $("fireBtn");
+fireBtn.addEventListener("pointerdown", e => { e.preventDefault(); initAudio(); state.firing = true; fire(); });
+window.addEventListener("pointerup", () => { state.firing = false; });
+fireBtn.addEventListener("pointerleave", () => { state.firing = false; });
+document.addEventListener("visibilitychange", () => { if (document.hidden) state.firing = false; });
+
+const params = new URLSearchParams(location.search);
+if (params.get("demo") === "1") { initAudio(); beginGame(true); }
+</script>
+</body>
+</html>
