@@ -1,1 +1,1 @@
-{"latestVersion":"1.0.12","versionCode":112,"apkUrl":"https://luuzoe.github.io/light-war-ar/LightWarAR.apk","notes":"HUD cleanup: compact HP/SCORE/WAVE, clean circle controls, DEMO MODE label fix, smaller rifle"}
+{"latestVersion":"1.0.13","versionCode":113,"apkUrl":"https://luuzoe.github.io/light-war-ar/LightWarAR.apk","apkSize":31563608,"apkSha256":"62c3450a53761fa12efb1b0bc606a4a0722c0639035898db01b6c4eb2a4b4ac4","notes":"Update install fix: verified download (size+sha256), clean dialog"}
